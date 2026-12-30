@@ -658,4 +658,25 @@
         <item quantity="one">%d video lined up</item>
         <item quantity="other">%d videos lined up</item>
     </plurals>
+    <string name="buffering">Buffering</string>
+    <string name="buffer_preset">Buffer preset</string>
+    <string name="buffer_mode">Buffer mode</string>
+    <string name="buffer_mode_time_and_size">Time + size cap (safe)</string>
+    <string name="buffer_mode_by_time">By time (minutes)</string>
+    <string name="buffer_mode_by_size">By size (MB)</string>
+    <string name="buffer_preset_balanced">Balanced (3 min / 128 MB)</string>
+    <string name="buffer_preset_generous">Generous (5 min / 256 MB)</string>
+    <string name="buffer_preset_max_cache">Max cache (10 min / 512 MB)</string>
+    <string name="buffer_preset_unlimited_time">Unlimited time (10 min)</string>
+    <string name="buffer_preset_exoplayer_default">ExoPlayer default (~1 min)</string>
+    <string name="buffer_load_ahead">Load ahead</string>
+    <string name="buffer_size_limit">Buffer size limit</string>
+    <string name="buffer_back_buffer">Back buffer (rewind cache)</string>
+    <string name="buffer_start_playback">Start playback after</string>
+    <string name="buffer_rebuffer">Resume after stall</string>
+    <string name="buffer_minutes_value">%1$d min (new sessions)</string>
+    <string name="buffer_mb_value">%1$d MB (new sessions)</string>
+    <string name="buffer_seconds_value">%1$d s (new sessions)</string>
+    <string name="buffer_ms_value">%1$s s</string>
+    <string name="reset_buffer_setting">Reset buffer setting</string>
 </resources>

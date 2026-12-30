@@ -1544,6 +1544,7 @@ class PlayerService : MediaSessionService() {
         }
 
         val player = ExoPlayer.Builder(applicationContext)
+            .setLoadControl(buildPlaybackLoadControl(playerPreferences))
             .setRenderersFactory(renderersFactory)
             .setTrackSelector(trackSelector)
             .setSeekParameters(seekParameters(playerPreferences.enableFastSeeking))

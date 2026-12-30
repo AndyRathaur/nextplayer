@@ -23,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.anilbeesetti.nextplayer.core.common.extensions.isPipFeatureSupported
+import dev.anilbeesetti.nextplayer.core.model.BufferMode
+import dev.anilbeesetti.nextplayer.core.model.BufferPreset
 import dev.anilbeesetti.nextplayer.core.model.ControlButtonsPosition
 import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import dev.anilbeesetti.nextplayer.core.model.Resume
@@ -44,6 +46,8 @@ import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
 import dev.anilbeesetti.nextplayer.settings.composables.OptionsDialog
 import dev.anilbeesetti.nextplayer.settings.extensions.name
 import dev.anilbeesetti.nextplayer.settings.screens.player.PlayerPreferencesUiEvent.UpdatePreferredControlButtonsPosition
+import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 fun PlayerPreferencesScreen(viewModel: PlayerPreferencesViewModel) {
@@ -267,6 +271,230 @@ private fun PlayerPreferencesScreenContent(
                     isLastItem = true,
                 )
             }
+
+            ListSectionTitle(text = stringResource(id = R.string.buffering))
+            val prefs = state.preferences
+            val timeEnabled = prefs.bufferMode != BufferMode.BY_SIZE
+            val sizeEnabled = prefs.bufferMode != BufferMode.BY_TIME
+            Column(
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            ) {
+                ClickablePreferenceItem(
+                    title = stringResource(id = R.string.buffer_preset),
+                    description = currentBufferPresetLabel(prefs),
+                    icon = NextIcons.Storage,
+                    onClick = {
+                        onAction(
+                            PlayerPreferencesUiEvent.ShowDialog(
+                                value = PlayerPreferenceDialog.BufferPresetDialog,
+                            ),
+                        )
+                    },
+                    isFirstItem = true,
+                )
+                ClickablePreferenceItem(
+                    title = stringResource(id = R.string.buffer_mode),
+                    description = stringResource(id = prefs.bufferMode.labelRes),
+                    icon = NextIcons.Sensitivity,
+                    onClick = {
+                        onAction(
+                            PlayerPreferencesUiEvent.ShowDialog(
+                                value = PlayerPreferenceDialog.BufferModeDialog,
+                            ),
+                        )
+                    },
+                )
+                PreferenceSlider(
+                    title = stringResource(id = R.string.buffer_load_ahead),
+                    description = stringResource(
+                        id = R.string.buffer_minutes_value,
+                        prefs.maxBufferMinutes,
+                    ),
+                    icon = NextIcons.Timer,
+                    enabled = timeEnabled,
+                    value = prefs.maxBufferMinutes.toFloat(),
+                    valueRange = 1f..15f,
+                    steps = 13,
+                    onValueChange = {
+                        onAction(PlayerPreferencesUiEvent.UpdateMaxBufferMinutes(it.roundToInt()))
+                    },
+                    onReset = {
+                        onAction(
+                            PlayerPreferencesUiEvent.UpdateMaxBufferMinutes(
+                                PlayerPreferences.DEFAULT_MAX_BUFFER_MINUTES,
+                            ),
+                        )
+                    },
+                    trailingContent = {
+                        FilledIconButton(
+                            enabled = timeEnabled,
+                            onClick = {
+                                onAction(
+                                    PlayerPreferencesUiEvent.UpdateMaxBufferMinutes(
+                                        PlayerPreferences.DEFAULT_MAX_BUFFER_MINUTES,
+                                    ),
+                                )
+                            },
+                        ) {
+                            Icon(
+                                imageVector = NextIcons.History,
+                                contentDescription = stringResource(R.string.reset_buffer_setting),
+                            )
+                        }
+                    },
+                )
+                PreferenceSlider(
+                    title = stringResource(id = R.string.buffer_size_limit),
+                    description = stringResource(
+                        id = R.string.buffer_mb_value,
+                        prefs.maxBufferSizeMb,
+                    ),
+                    icon = NextIcons.Storage,
+                    enabled = sizeEnabled,
+                    value = prefs.maxBufferSizeMb.toFloat(),
+                    valueRange = 64f..1024f,
+                    steps = 14,
+                    onValueChange = { raw ->
+                        val snapped = ((raw / 64f).roundToInt() * 64).coerceIn(64, 1024)
+                        onAction(PlayerPreferencesUiEvent.UpdateMaxBufferSizeMb(snapped))
+                    },
+                    onReset = {
+                        onAction(
+                            PlayerPreferencesUiEvent.UpdateMaxBufferSizeMb(
+                                PlayerPreferences.DEFAULT_MAX_BUFFER_SIZE_MB,
+                            ),
+                        )
+                    },
+                    trailingContent = {
+                        FilledIconButton(
+                            enabled = sizeEnabled,
+                            onClick = {
+                                onAction(
+                                    PlayerPreferencesUiEvent.UpdateMaxBufferSizeMb(
+                                        PlayerPreferences.DEFAULT_MAX_BUFFER_SIZE_MB,
+                                    ),
+                                )
+                            },
+                        ) {
+                            Icon(
+                                imageVector = NextIcons.History,
+                                contentDescription = stringResource(R.string.reset_buffer_setting),
+                            )
+                        }
+                    },
+                )
+                PreferenceSlider(
+                    title = stringResource(id = R.string.buffer_back_buffer),
+                    description = if (prefs.backBufferSeconds == 0) {
+                        stringResource(id = R.string.off)
+                    } else {
+                        stringResource(
+                            id = R.string.buffer_seconds_value,
+                            prefs.backBufferSeconds,
+                        )
+                    },
+                    icon = NextIcons.Replay,
+                    value = prefs.backBufferSeconds.toFloat(),
+                    valueRange = 0f..180f,
+                    steps = 11,
+                    onValueChange = { raw ->
+                        val snapped = ((raw / 15f).roundToInt() * 15).coerceIn(0, 180)
+                        onAction(PlayerPreferencesUiEvent.UpdateBackBufferSeconds(snapped))
+                    },
+                    onReset = {
+                        onAction(
+                            PlayerPreferencesUiEvent.UpdateBackBufferSeconds(
+                                PlayerPreferences.DEFAULT_BACK_BUFFER_SECONDS,
+                            ),
+                        )
+                    },
+                    trailingContent = {
+                        FilledIconButton(onClick = {
+                            onAction(
+                                PlayerPreferencesUiEvent.UpdateBackBufferSeconds(
+                                    PlayerPreferences.DEFAULT_BACK_BUFFER_SECONDS,
+                                ),
+                            )
+                        }) {
+                            Icon(
+                                imageVector = NextIcons.History,
+                                contentDescription = stringResource(R.string.reset_buffer_setting),
+                            )
+                        }
+                    },
+                )
+                PreferenceSlider(
+                    title = stringResource(id = R.string.buffer_start_playback),
+                    description = formatSeconds(prefs.bufferForPlaybackMs),
+                    icon = NextIcons.Play,
+                    value = prefs.bufferForPlaybackMs.toFloat(),
+                    valueRange = 500f..10000f,
+                    steps = 18,
+                    onValueChange = { raw ->
+                        val snapped = ((raw / 500f).roundToInt() * 500).coerceIn(500, 10000)
+                        onAction(PlayerPreferencesUiEvent.UpdateBufferForPlaybackMs(snapped))
+                    },
+                    onReset = {
+                        onAction(
+                            PlayerPreferencesUiEvent.UpdateBufferForPlaybackMs(
+                                PlayerPreferences.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
+                            ),
+                        )
+                    },
+                    trailingContent = {
+                        FilledIconButton(onClick = {
+                            onAction(
+                                PlayerPreferencesUiEvent.UpdateBufferForPlaybackMs(
+                                    PlayerPreferences.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
+                                ),
+                            )
+                        }) {
+                            Icon(
+                                imageVector = NextIcons.History,
+                                contentDescription = stringResource(R.string.reset_buffer_setting),
+                            )
+                        }
+                    },
+                )
+                PreferenceSlider(
+                    title = stringResource(id = R.string.buffer_rebuffer),
+                    description = formatSeconds(prefs.bufferForPlaybackAfterRebufferMs),
+                    icon = NextIcons.Fast,
+                    value = prefs.bufferForPlaybackAfterRebufferMs.toFloat(),
+                    valueRange = 1000f..15000f,
+                    steps = 13,
+                    onValueChange = { raw ->
+                        val snapped = ((raw / 1000f).roundToInt() * 1000).coerceIn(1000, 15000)
+                        onAction(
+                            PlayerPreferencesUiEvent.UpdateBufferForPlaybackAfterRebufferMs(
+                                snapped,
+                            ),
+                        )
+                    },
+                    onReset = {
+                        onAction(
+                            PlayerPreferencesUiEvent.UpdateBufferForPlaybackAfterRebufferMs(
+                                PlayerPreferences.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+                            ),
+                        )
+                    },
+                    isLastItem = true,
+                    trailingContent = {
+                        FilledIconButton(onClick = {
+                            onAction(
+                                PlayerPreferencesUiEvent.UpdateBufferForPlaybackAfterRebufferMs(
+                                    PlayerPreferences.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+                                ),
+                            )
+                        }) {
+                            Icon(
+                                imageVector = NextIcons.History,
+                                contentDescription = stringResource(R.string.reset_buffer_setting),
+                            )
+                        }
+                    },
+                )
+            }
         }
 
         state.showDialog?.let { showDialog ->
@@ -340,10 +568,97 @@ private fun PlayerPreferencesScreenContent(
                         }
                     }
                 }
+
+                PlayerPreferenceDialog.BufferPresetDialog -> {
+                    OptionsDialog(
+                        text = stringResource(id = R.string.buffer_preset),
+                        onDismissClick = {
+                            onAction(PlayerPreferencesUiEvent.ShowDialog(value = null))
+                        },
+                    ) {
+                        items(BufferPreset.entries.toTypedArray()) { preset ->
+                            RadioTextButton(
+                                text = stringResource(id = preset.labelRes),
+                                selected = matchesPreset(state.preferences, preset),
+                                onClick = {
+                                    onAction(
+                                        PlayerPreferencesUiEvent.ApplyBufferPreset(value = preset),
+                                    )
+                                    onAction(PlayerPreferencesUiEvent.ShowDialog(value = null))
+                                },
+                            )
+                        }
+                    }
+                }
+
+                PlayerPreferenceDialog.BufferModeDialog -> {
+                    OptionsDialog(
+                        text = stringResource(id = R.string.buffer_mode),
+                        onDismissClick = {
+                            onAction(PlayerPreferencesUiEvent.ShowDialog(value = null))
+                        },
+                    ) {
+                        items(BufferMode.entries.toTypedArray()) { mode ->
+                            RadioTextButton(
+                                text = stringResource(id = mode.labelRes),
+                                selected = mode == state.preferences.bufferMode,
+                                onClick = {
+                                    onAction(
+                                        PlayerPreferencesUiEvent.UpdateBufferMode(value = mode),
+                                    )
+                                    onAction(PlayerPreferencesUiEvent.ShowDialog(value = null))
+                                },
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
+
+private val BufferMode.labelRes: Int
+    get() = when (this) {
+        BufferMode.TIME_AND_SIZE -> R.string.buffer_mode_time_and_size
+        BufferMode.BY_TIME -> R.string.buffer_mode_by_time
+        BufferMode.BY_SIZE -> R.string.buffer_mode_by_size
+    }
+
+private val BufferPreset.labelRes: Int
+    get() = when (this) {
+        BufferPreset.BALANCED -> R.string.buffer_preset_balanced
+        BufferPreset.GENEROUS -> R.string.buffer_preset_generous
+        BufferPreset.MAX_CACHE -> R.string.buffer_preset_max_cache
+        BufferPreset.UNLIMITED_TIME -> R.string.buffer_preset_unlimited_time
+        BufferPreset.EXOPLAYER_DEFAULT -> R.string.buffer_preset_exoplayer_default
+    }
+
+private fun matchesPreset(prefs: PlayerPreferences, preset: BufferPreset): Boolean =
+    prefs.bufferMode == preset.mode &&
+        prefs.maxBufferMinutes == preset.maxBufferMinutes &&
+        prefs.maxBufferSizeMb == preset.maxBufferSizeMb &&
+        prefs.backBufferSeconds == preset.backBufferSeconds &&
+        prefs.bufferForPlaybackMs == preset.bufferForPlaybackMs &&
+        prefs.bufferForPlaybackAfterRebufferMs == preset.bufferForPlaybackAfterRebufferMs
+
+@Composable
+private fun currentBufferPresetLabel(prefs: PlayerPreferences): String {
+    val matched = BufferPreset.entries.firstOrNull { matchesPreset(prefs, it) }
+    return matched?.let { stringResource(id = it.labelRes) }
+        ?: when (prefs.bufferMode) {
+            BufferMode.BY_TIME -> "${prefs.maxBufferMinutes} min"
+            BufferMode.BY_SIZE -> "${prefs.maxBufferSizeMb} MB"
+            BufferMode.TIME_AND_SIZE ->
+                "${prefs.maxBufferMinutes} min / ${prefs.maxBufferSizeMb} MB"
+        }
+}
+
+@Composable
+private fun formatSeconds(ms: Int): String =
+    stringResource(
+        id = R.string.buffer_ms_value,
+        String.format(Locale.US, "%.1f", ms / 1000f),
+    )
 
 @DayNightPreview
 @Composable

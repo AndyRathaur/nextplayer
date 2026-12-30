@@ -4,6 +4,8 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.viewModelScope
 import dev.anilbeesetti.nextplayer.core.common.extensions.round
 import dev.anilbeesetti.nextplayer.core.data.repository.PreferencesRepository
+import dev.anilbeesetti.nextplayer.core.model.BufferMode
+import dev.anilbeesetti.nextplayer.core.model.BufferPreset
 import dev.anilbeesetti.nextplayer.core.model.ControlButtonsPosition
 import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import dev.anilbeesetti.nextplayer.core.model.Resume
@@ -84,6 +86,25 @@ class PlayerPreferencesViewModel(
 
             is PlayerPreferencesUiEvent.ToggleUseMaterialYouControls ->
                 toggleUseMaterialYouControls()
+
+            is PlayerPreferencesUiEvent.ApplyBufferPreset -> applyBufferPreset(action.value)
+
+            is PlayerPreferencesUiEvent.UpdateBufferMode -> updateBufferMode(action.value)
+
+            is PlayerPreferencesUiEvent.UpdateMaxBufferMinutes ->
+                updateMaxBufferMinutes(action.value)
+
+            is PlayerPreferencesUiEvent.UpdateMaxBufferSizeMb ->
+                updateMaxBufferSizeMb(action.value)
+
+            is PlayerPreferencesUiEvent.UpdateBackBufferSeconds ->
+                updateBackBufferSeconds(action.value)
+
+            is PlayerPreferencesUiEvent.UpdateBufferForPlaybackMs ->
+                updateBufferForPlaybackMs(action.value)
+
+            is PlayerPreferencesUiEvent.UpdateBufferForPlaybackAfterRebufferMs ->
+                updateBufferForPlaybackAfterRebufferMs(action.value)
         }
     }
 
@@ -192,6 +213,67 @@ class PlayerPreferencesViewModel(
             }
         }
     }
+
+    private fun applyBufferPreset(preset: BufferPreset) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(
+                    bufferMode = preset.mode,
+                    maxBufferMinutes = preset.maxBufferMinutes,
+                    maxBufferSizeMb = preset.maxBufferSizeMb,
+                    backBufferSeconds = preset.backBufferSeconds,
+                    bufferForPlaybackMs = preset.bufferForPlaybackMs,
+                    bufferForPlaybackAfterRebufferMs = preset.bufferForPlaybackAfterRebufferMs,
+                )
+            }
+        }
+    }
+
+    private fun updateBufferMode(value: BufferMode) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences { it.copy(bufferMode = value) }
+        }
+    }
+
+    private fun updateMaxBufferMinutes(value: Int) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(maxBufferMinutes = value.coerceIn(1, 15))
+            }
+        }
+    }
+
+    private fun updateMaxBufferSizeMb(value: Int) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(maxBufferSizeMb = value.coerceIn(64, 1024))
+            }
+        }
+    }
+
+    private fun updateBackBufferSeconds(value: Int) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(backBufferSeconds = value.coerceIn(0, 180))
+            }
+        }
+    }
+
+    private fun updateBufferForPlaybackMs(value: Int) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(bufferForPlaybackMs = value.coerceIn(500, 10_000))
+            }
+        }
+    }
+
+    private fun updateBufferForPlaybackAfterRebufferMs(value: Int) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(bufferForPlaybackAfterRebufferMs = value.coerceIn(1000, 15_000))
+            }
+        }
+    }
 }
 
 @Stable
@@ -204,6 +286,8 @@ sealed interface PlayerPreferenceDialog {
     data object ResumeDialog : PlayerPreferenceDialog
     data object PlayerScreenOrientationDialog : PlayerPreferenceDialog
     data object ControlButtonsDialog : PlayerPreferenceDialog
+    data object BufferPresetDialog : PlayerPreferenceDialog
+    data object BufferModeDialog : PlayerPreferenceDialog
 }
 
 sealed interface PlayerPreferencesUiEvent {
@@ -225,4 +309,11 @@ sealed interface PlayerPreferencesUiEvent {
     data class UpdateDefaultPlaybackSpeed(val value: Float) : PlayerPreferencesUiEvent
     data class UpdateControlAutoHideTimeout(val value: Int) : PlayerPreferencesUiEvent
     data object ToggleUseMaterialYouControls : PlayerPreferencesUiEvent
+    data class ApplyBufferPreset(val value: BufferPreset) : PlayerPreferencesUiEvent
+    data class UpdateBufferMode(val value: BufferMode) : PlayerPreferencesUiEvent
+    data class UpdateMaxBufferMinutes(val value: Int) : PlayerPreferencesUiEvent
+    data class UpdateMaxBufferSizeMb(val value: Int) : PlayerPreferencesUiEvent
+    data class UpdateBackBufferSeconds(val value: Int) : PlayerPreferencesUiEvent
+    data class UpdateBufferForPlaybackMs(val value: Int) : PlayerPreferencesUiEvent
+    data class UpdateBufferForPlaybackAfterRebufferMs(val value: Int) : PlayerPreferencesUiEvent
 }

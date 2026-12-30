@@ -74,6 +74,14 @@ data class PlayerPreferences(
 
     val localVideoDecoder: VideoDecoderPreference = VideoDecoderPreference.HARDWARE,
     val networkVideoDecoder: VideoDecoderPreference = VideoDecoderPreference.HARDWARE,
+
+    // Buffering / Load Ahead Preferences
+    val bufferMode: BufferMode = DEFAULT_BUFFER_MODE,
+    val maxBufferMinutes: Int = DEFAULT_MAX_BUFFER_MINUTES,
+    val maxBufferSizeMb: Int = DEFAULT_MAX_BUFFER_SIZE_MB,
+    val backBufferSeconds: Int = DEFAULT_BACK_BUFFER_SECONDS,
+    val bufferForPlaybackMs: Int = DEFAULT_BUFFER_FOR_PLAYBACK_MS,
+    val bufferForPlaybackAfterRebufferMs: Int = DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
 ) {
 
     companion object {
@@ -84,5 +92,11 @@ data class PlayerPreferences(
         const val DEFAULT_BRIGHTNESS_GESTURE_SENSITIVITY = 0.50f
         const val DEFAULT_SUBTITLE_TEXT_SIZE = 20
         const val DEFAULT_CONTROLLER_AUTO_HIDE_TIMEOUT = 4
+        val DEFAULT_BUFFER_MODE = BufferMode.TIME_AND_SIZE
+        const val DEFAULT_MAX_BUFFER_MINUTES = 5
+        const val DEFAULT_MAX_BUFFER_SIZE_MB = 256
+        const val DEFAULT_BACK_BUFFER_SECONDS = 60
+        const val DEFAULT_BUFFER_FOR_PLAYBACK_MS = 2500
+        const val DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS = 5000
     }
 }
