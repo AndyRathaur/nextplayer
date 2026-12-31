@@ -238,7 +238,12 @@ class PlayerPreferencesViewModel(
     private fun updateMaxBufferMinutes(value: Int) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences {
-                it.copy(maxBufferMinutes = value.coerceIn(1, 15))
+                it.copy(
+                    maxBufferMinutes = value.coerceIn(
+                        1,
+                        15,
+                    ),
+                )
             }
         }
     }
@@ -246,7 +251,12 @@ class PlayerPreferencesViewModel(
     private fun updateMaxBufferSizeMb(value: Int) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences {
-                it.copy(maxBufferSizeMb = value.coerceIn(64, 1024))
+                it.copy(
+                    maxBufferSizeMb = value.coerceIn(
+                        64,
+                        1024,
+                    ),
+                )
             }
         }
     }
@@ -254,7 +264,12 @@ class PlayerPreferencesViewModel(
     private fun updateBackBufferSeconds(value: Int) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences {
-                it.copy(backBufferSeconds = value.coerceIn(0, 180))
+                it.copy(
+                    backBufferSeconds = value.coerceIn(
+                        0,
+                        180,
+                    ),
+                )
             }
         }
     }
@@ -262,7 +277,12 @@ class PlayerPreferencesViewModel(
     private fun updateBufferForPlaybackMs(value: Int) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences {
-                it.copy(bufferForPlaybackMs = value.coerceIn(500, 10_000))
+                it.copy(
+                    bufferForPlaybackMs = value.coerceIn(
+                        500,
+                        10_000,
+                    ),
+                )
             }
         }
     }
@@ -270,7 +290,12 @@ class PlayerPreferencesViewModel(
     private fun updateBufferForPlaybackAfterRebufferMs(value: Int) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences {
-                it.copy(bufferForPlaybackAfterRebufferMs = value.coerceIn(1000, 15_000))
+                it.copy(
+                    bufferForPlaybackAfterRebufferMs = value.coerceIn(
+                        1000,
+                        15_000,
+                    ),
+                )
             }
         }
     }

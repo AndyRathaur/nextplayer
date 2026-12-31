@@ -355,7 +355,10 @@ private fun PlayerPreferencesScreenContent(
                     valueRange = 64f..1024f,
                     steps = 14,
                     onValueChange = { raw ->
-                        val snapped = ((raw / 64f).roundToInt() * 64).coerceIn(64, 1024)
+                        val snapped = ((raw / 64f).roundToInt() * 64).coerceIn(
+                            64,
+                            1024,
+                        )
                         onAction(PlayerPreferencesUiEvent.UpdateMaxBufferSizeMb(snapped))
                     },
                     onReset = {
@@ -398,7 +401,10 @@ private fun PlayerPreferencesScreenContent(
                     valueRange = 0f..180f,
                     steps = 11,
                     onValueChange = { raw ->
-                        val snapped = ((raw / 15f).roundToInt() * 15).coerceIn(0, 180)
+                        val snapped = ((raw / 15f).roundToInt() * 15).coerceIn(
+                            0,
+                            180,
+                        )
                         onAction(PlayerPreferencesUiEvent.UpdateBackBufferSeconds(snapped))
                     },
                     onReset = {
@@ -431,7 +437,10 @@ private fun PlayerPreferencesScreenContent(
                     valueRange = 500f..10000f,
                     steps = 18,
                     onValueChange = { raw ->
-                        val snapped = ((raw / 500f).roundToInt() * 500).coerceIn(500, 10000)
+                        val snapped = ((raw / 500f).roundToInt() * 500).coerceIn(
+                            500,
+                            10000,
+                        )
                         onAction(PlayerPreferencesUiEvent.UpdateBufferForPlaybackMs(snapped))
                     },
                     onReset = {
@@ -464,7 +473,10 @@ private fun PlayerPreferencesScreenContent(
                     valueRange = 1000f..15000f,
                     steps = 13,
                     onValueChange = { raw ->
-                        val snapped = ((raw / 1000f).roundToInt() * 1000).coerceIn(1000, 15000)
+                        val snapped = ((raw / 1000f).roundToInt() * 1000).coerceIn(
+                            1000,
+                            15000,
+                        )
                         onAction(
                             PlayerPreferencesUiEvent.UpdateBufferForPlaybackAfterRebufferMs(
                                 snapped,
@@ -579,7 +591,10 @@ private fun PlayerPreferencesScreenContent(
                         items(BufferPreset.entries.toTypedArray()) { preset ->
                             RadioTextButton(
                                 text = stringResource(id = preset.labelRes),
-                                selected = matchesPreset(state.preferences, preset),
+                                selected = matchesPreset(
+                                    state.preferences,
+                                    preset,
+                                ),
                                 onClick = {
                                     onAction(
                                         PlayerPreferencesUiEvent.ApplyBufferPreset(value = preset),
@@ -633,17 +648,24 @@ private val BufferPreset.labelRes: Int
         BufferPreset.EXOPLAYER_DEFAULT -> R.string.buffer_preset_exoplayer_default
     }
 
-private fun matchesPreset(prefs: PlayerPreferences, preset: BufferPreset): Boolean =
-    prefs.bufferMode == preset.mode &&
-        prefs.maxBufferMinutes == preset.maxBufferMinutes &&
-        prefs.maxBufferSizeMb == preset.maxBufferSizeMb &&
-        prefs.backBufferSeconds == preset.backBufferSeconds &&
-        prefs.bufferForPlaybackMs == preset.bufferForPlaybackMs &&
-        prefs.bufferForPlaybackAfterRebufferMs == preset.bufferForPlaybackAfterRebufferMs
+private fun matchesPreset(
+    prefs: PlayerPreferences,
+    preset: BufferPreset,
+): Boolean = prefs.bufferMode == preset.mode &&
+    prefs.maxBufferMinutes == preset.maxBufferMinutes &&
+    prefs.maxBufferSizeMb == preset.maxBufferSizeMb &&
+    prefs.backBufferSeconds == preset.backBufferSeconds &&
+    prefs.bufferForPlaybackMs == preset.bufferForPlaybackMs &&
+    prefs.bufferForPlaybackAfterRebufferMs == preset.bufferForPlaybackAfterRebufferMs
 
 @Composable
 private fun currentBufferPresetLabel(prefs: PlayerPreferences): String {
-    val matched = BufferPreset.entries.firstOrNull { matchesPreset(prefs, it) }
+    val matched = BufferPreset.entries.firstOrNull {
+        matchesPreset(
+            prefs,
+            it,
+        )
+    }
     return matched?.let { stringResource(id = it.labelRes) }
         ?: when (prefs.bufferMode) {
             BufferMode.BY_TIME -> "${prefs.maxBufferMinutes} min"
@@ -654,11 +676,14 @@ private fun currentBufferPresetLabel(prefs: PlayerPreferences): String {
 }
 
 @Composable
-private fun formatSeconds(ms: Int): String =
-    stringResource(
-        id = R.string.buffer_ms_value,
-        String.format(Locale.US, "%.1f", ms / 1000f),
-    )
+private fun formatSeconds(ms: Int): String = stringResource(
+    id = R.string.buffer_ms_value,
+    String.format(
+        Locale.US,
+        "%.1f",
+        ms / 1000f,
+    ),
+)
 
 @DayNightPreview
 @Composable

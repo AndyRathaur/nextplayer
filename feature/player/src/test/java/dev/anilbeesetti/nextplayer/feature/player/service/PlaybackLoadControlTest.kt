@@ -13,13 +13,31 @@ class PlaybackLoadControlTest {
     @Test
     fun defaultsAreGenerousTimeAndSize() {
         val config = resolveLoadControlConfig(PlayerPreferences())
-        assertEquals(300_000, config.maxBufferMs)
-        assertEquals(150_000, config.minBufferMs)
-        assertEquals(256 * 1024 * 1024, config.targetBufferBytes)
+        assertEquals(
+            300_000,
+            config.maxBufferMs,
+        )
+        assertEquals(
+            150_000,
+            config.minBufferMs,
+        )
+        assertEquals(
+            256 * 1024 * 1024,
+            config.targetBufferBytes,
+        )
         assertFalse(config.prioritizeTimeOverSizeThresholds)
-        assertEquals(60_000, config.backBufferMs)
-        assertEquals(2_500, config.bufferForPlaybackMs)
-        assertEquals(5_000, config.bufferForPlaybackAfterRebufferMs)
+        assertEquals(
+            60_000,
+            config.backBufferMs,
+        )
+        assertEquals(
+            2_500,
+            config.bufferForPlaybackMs,
+        )
+        assertEquals(
+            5_000,
+            config.bufferForPlaybackAfterRebufferMs,
+        )
     }
 
     @Test
@@ -31,9 +49,18 @@ class PlaybackLoadControlTest {
                 maxBufferSizeMb = 64,
             ),
         )
-        assertEquals(600_000, config.minBufferMs)
-        assertEquals(600_000, config.maxBufferMs)
-        assertEquals(C.LENGTH_UNSET, config.targetBufferBytes)
+        assertEquals(
+            600_000,
+            config.minBufferMs,
+        )
+        assertEquals(
+            600_000,
+            config.maxBufferMs,
+        )
+        assertEquals(
+            C.LENGTH_UNSET,
+            config.targetBufferBytes,
+        )
         assertTrue(config.prioritizeTimeOverSizeThresholds)
     }
 
@@ -46,9 +73,18 @@ class PlaybackLoadControlTest {
                 maxBufferSizeMb = 512,
             ),
         )
-        assertEquals(30_000, config.minBufferMs)
-        assertEquals(1_800_000, config.maxBufferMs)
-        assertEquals(512 * 1024 * 1024, config.targetBufferBytes)
+        assertEquals(
+            30_000,
+            config.minBufferMs,
+        )
+        assertEquals(
+            1_800_000,
+            config.maxBufferMs,
+        )
+        assertEquals(
+            512 * 1024 * 1024,
+            config.targetBufferBytes,
+        )
         assertFalse(config.prioritizeTimeOverSizeThresholds)
     }
 
@@ -64,11 +100,26 @@ class PlaybackLoadControlTest {
                 bufferForPlaybackAfterRebufferMs = 999_999,
             ),
         )
-        assertEquals(900_000, config.maxBufferMs)
-        assertEquals(1024 * 1024 * 1024, config.targetBufferBytes)
-        assertEquals(0, config.backBufferMs)
-        assertEquals(500, config.bufferForPlaybackMs)
-        assertEquals(15_000, config.bufferForPlaybackAfterRebufferMs)
+        assertEquals(
+            900_000,
+            config.maxBufferMs,
+        )
+        assertEquals(
+            1024 * 1024 * 1024,
+            config.targetBufferBytes,
+        )
+        assertEquals(
+            0,
+            config.backBufferMs,
+        )
+        assertEquals(
+            500,
+            config.bufferForPlaybackMs,
+        )
+        assertEquals(
+            15_000,
+            config.bufferForPlaybackAfterRebufferMs,
+        )
         assertTrue(config.minBufferMs >= config.bufferForPlaybackAfterRebufferMs)
     }
 }

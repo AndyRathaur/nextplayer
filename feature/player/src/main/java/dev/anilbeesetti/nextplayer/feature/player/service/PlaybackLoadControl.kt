@@ -41,12 +41,18 @@ internal fun resolveLoadControlConfig(preferences: PlayerPreferences): LoadContr
         MIN_PLAYBACK_BUFFER_MS,
         MAX_REBUFFER_MS,
     )
-    val minRequiredMs = maxOf(playbackMs, rebufferMs)
+    val minRequiredMs = maxOf(
+        playbackMs,
+        rebufferMs,
+    )
     val requestedMinutes = preferences.maxBufferMinutes.coerceIn(
         MIN_BUFFER_MINUTES,
         MAX_BUFFER_MINUTES,
     )
-    val requestedMaxMs = maxOf(requestedMinutes * MS_PER_MINUTE, minRequiredMs)
+    val requestedMaxMs = maxOf(
+        requestedMinutes * MS_PER_MINUTE,
+        minRequiredMs,
+    )
     val requestedBytes = preferences.maxBufferSizeMb.coerceIn(
         MIN_BUFFER_SIZE_MB,
         MAX_BUFFER_SIZE_MB,
@@ -68,8 +74,14 @@ internal fun resolveLoadControlConfig(preferences: PlayerPreferences): LoadContr
         )
 
         BufferMode.BY_SIZE -> LoadControlConfig(
-            minBufferMs = maxOf(minRequiredMs, SIZE_MODE_MIN_BUFFER_MS),
-            maxBufferMs = maxOf(minRequiredMs, SIZE_MODE_MAX_BUFFER_MINUTES * MS_PER_MINUTE),
+            minBufferMs = maxOf(
+                minRequiredMs,
+                SIZE_MODE_MIN_BUFFER_MS,
+            ),
+            maxBufferMs = maxOf(
+                minRequiredMs,
+                SIZE_MODE_MAX_BUFFER_MINUTES * MS_PER_MINUTE,
+            ),
             bufferForPlaybackMs = playbackMs,
             bufferForPlaybackAfterRebufferMs = rebufferMs,
             targetBufferBytes = requestedBytes,
@@ -78,7 +90,10 @@ internal fun resolveLoadControlConfig(preferences: PlayerPreferences): LoadContr
         )
 
         BufferMode.TIME_AND_SIZE -> LoadControlConfig(
-            minBufferMs = maxOf(minRequiredMs, requestedMaxMs / 2),
+            minBufferMs = maxOf(
+                minRequiredMs,
+                requestedMaxMs / 2,
+            ),
             maxBufferMs = requestedMaxMs,
             bufferForPlaybackMs = playbackMs,
             bufferForPlaybackAfterRebufferMs = rebufferMs,
@@ -101,6 +116,9 @@ internal fun buildPlaybackLoadControl(preferences: PlayerPreferences): DefaultLo
         )
         .setTargetBufferBytes(config.targetBufferBytes)
         .setPrioritizeTimeOverSizeThresholds(config.prioritizeTimeOverSizeThresholds)
-        .setBackBuffer(config.backBufferMs, true)
+        .setBackBuffer(
+            config.backBufferMs,
+            true,
+        )
         .build()
 }
