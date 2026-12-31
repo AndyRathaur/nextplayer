@@ -648,15 +648,13 @@ private val BufferPreset.labelRes: Int
         BufferPreset.EXOPLAYER_DEFAULT -> R.string.buffer_preset_exoplayer_default
     }
 
-private fun matchesPreset(
-    prefs: PlayerPreferences,
-    preset: BufferPreset,
-): Boolean = prefs.bufferMode == preset.mode &&
-    prefs.maxBufferMinutes == preset.maxBufferMinutes &&
-    prefs.maxBufferSizeMb == preset.maxBufferSizeMb &&
-    prefs.backBufferSeconds == preset.backBufferSeconds &&
-    prefs.bufferForPlaybackMs == preset.bufferForPlaybackMs &&
-    prefs.bufferForPlaybackAfterRebufferMs == preset.bufferForPlaybackAfterRebufferMs
+private fun matchesPreset(prefs: PlayerPreferences, preset: BufferPreset): Boolean =
+    prefs.bufferMode == preset.mode &&
+        prefs.maxBufferMinutes == preset.maxBufferMinutes &&
+        prefs.maxBufferSizeMb == preset.maxBufferSizeMb &&
+        prefs.backBufferSeconds == preset.backBufferSeconds &&
+        prefs.bufferForPlaybackMs == preset.bufferForPlaybackMs &&
+        prefs.bufferForPlaybackAfterRebufferMs == preset.bufferForPlaybackAfterRebufferMs
 
 @Composable
 private fun currentBufferPresetLabel(prefs: PlayerPreferences): String {
@@ -669,7 +667,9 @@ private fun currentBufferPresetLabel(prefs: PlayerPreferences): String {
     return matched?.let { stringResource(id = it.labelRes) }
         ?: when (prefs.bufferMode) {
             BufferMode.BY_TIME -> "${prefs.maxBufferMinutes} min"
+
             BufferMode.BY_SIZE -> "${prefs.maxBufferSizeMb} MB"
+
             BufferMode.TIME_AND_SIZE ->
                 "${prefs.maxBufferMinutes} min / ${prefs.maxBufferSizeMb} MB"
         }
